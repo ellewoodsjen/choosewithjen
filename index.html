@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Coin Flip</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f54094 0%, #d12121 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .choice-input {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .choice-input:focus {
+            outline: none;
+            border-color: #fc7bc6;
+        }
+        
+        .flip-button {
+            background: linear-gradient(to right, #f54094, #d12121);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 10px;
+        }
+        
+        .flip-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .flip-button:active {
+            transform: translateY(1px);
+        }
+        
+        .coin-section {
+            margin: 30px 0;
+            perspective: 1000px;
+        }
+        
+        .coin {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin: 0 auto;
+            transform-style: preserve-3d;
+            transition: transform 2s ease-out;
+        }
+        
+        .coin-front, .coin-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .coin-front {
+            background: linear-gradient(145deg, #ffd700, #ffed4e);
+            color: #b8860b;
+            z-index: 2;
+        }
+        
+        .coin-back {
+            background: linear-gradient(145deg, #c0c0c0, #e8e8e8);
+            color: #666;
+            transform: rotateY(180deg);
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 15px;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .pros-cons {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .pros, .cons {
+            flex: 1;
+            min-width: 250px;
+            text-align: left;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .pros {
+            background-color: #e8f5e9;
+            border-left: 5px solid #4caf50;
+        }
+        
+        .cons {
+            background-color: #ffebee;
+            border-left: 5px solid #f44336;
+        }
+        
+        .pros h3, .cons h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        li {
+            padding: 5px 0;
+            position: relative;
+            padding-left: 25px;
+        }
+        
+        .pros li:before {
+            content: "✓";
+            color: #4caf50;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .cons li:before {
+            content: "✗";
+            color: #f44336;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .flip-again {
+            background-color: #f54094;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        .flip-again:hover {
+            background-color: #f54094;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .coin {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .pros-cons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Decision Coin Flip</h1>
+        <p class="subtitle">Enter two choices and let fate decide!</p>
+        
+        <div class="input-section">
+            <input type="text" class="choice-input" id="choice1" placeholder="Enter first choice...">
+            <input type="text" class="choice-input" id="choice2" placeholder="Enter second choice...">
+            <button class="flip-button" id="flipBtn">Flip the Coin!</button>
+        </div>
+        
+        <div class="coin-section">
+            <div class="coin" id="coin">
+                <div class="coin-front">A</div>
+                <div class="coin-back">B</div>
+            </div>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <h2 class="result-title" id="resultTitle">The coin has chosen: <span id="resultChoice"></span></h2>
+            
+            <div class="pros-cons">
+                <div class="pros">
+                    <h3>Pros</h3>
+                    <ul id="prosList">
+                        <!-- Pros will be added here by JavaScript -->
+                    </ul>
+                </div>
+                
+                <div class="cons">
+                    <h3>Cons</h3>
+                    <ul id="consList">
+                        <!-- Cons will be added here by JavaScript -->
+                    </ul>
+                </div>
+            </div>
+            
+            <button class="flip-again" id="flipAgainBtn">Flip Again</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const choice1Input = document.getElementById('choice1');
+            const choice2Input = document.getElementById('choice2');
+            const flipBtn = document.getElementById('flipBtn');
+            const coin = document.getElementById('coin');
+            const resultSection = document.getElementById('resultSection');
+            const resultChoice = document.getElementById('resultChoice');
+            const resultTitle = document.getElementById('resultTitle');
+            const prosList = document.getElementById('prosList');
+            const consList = document.getElementById('consList');
+            const flipAgainBtn = document.getElementById('flipAgainBtn');
+            
+            // Sample pros and cons for different types of choices
+            const prosConsData = {
+                default: {
+                    pros: ["It's a new experience", "You might discover something great", "It could lead to unexpected opportunities"],
+                    cons: ["There might be challenges", "It requires stepping out of your comfort zone", "Results are uncertain"]
+                },
+                food: {
+                    pros: ["Delicious taste", "Comforting and satisfying", "Perfect for your current mood"],
+                    cons: ["Might not be the healthiest option", "Could be more expensive", "Might not be available"]
+                },
+                activity: {
+                    pros: ["Fun and engaging", "Good for relaxation or productivity", "Could lead to meeting new people"],
+                    cons: ["Might be time-consuming", "Could be physically demanding", "Weather or other factors might interfere"]
+                },
+                purchase: {
+                    pros: ["Good value for money", "Will bring you joy", "Practical and useful"],
+                    cons: ["Might strain your budget", "Could be an impulse buy", "Might not meet expectations"]
+                }
+            };
+            
+            // Function to determine the category of choice
+            function getChoiceCategory(choice) {
+                const lowerChoice = choice.toLowerCase();
+                
+                if (lowerChoice.includes('eat') || lowerChoice.includes('food') || 
+                    lowerChoice.includes('restaurant') || lowerChoice.includes('meal') ||
+                    lowerChoice.includes('pizza') || lowerChoice.includes('burger') ||
+                    lowerChoice.includes('coffee') || lowerChoice.includes('dinner')) {
+                    return 'food';
+                } else if (lowerChoice.includes('go') || lowerChoice.includes('do') || 
+                          lowerChoice.includes('activity') || lowerChoice.includes('movie') ||
+                          lowerChoice.includes('game') || lowerChoice.includes('walk') ||
+                          lowerChoice.includes('travel') || lowerChoice.includes('exercise')) {
+                    return 'activity';
+                } else if (lowerChoice.includes('buy') || lowerChoice.includes('purchase') || 
+                          lowerChoice.includes('shop') || lowerChoice.includes('get') ||
+                          lowerChoice.includes('order')) {
+                    return 'purchase';
+                } else {
+                    return 'default';
+                }
+            }
+            
+            // Function to flip the coin with animation
+            function flipCoin() {
+                const choice1 = choice1Input.value.trim();
+                const choice2 = choice2Input.value.trim();
+                
+                if (!choice1 || !choice2) {
+                    alert('Please enter both choices!');
+                    return;
+                }
+                
+                // Reset coin position
+                coin.style.transform = 'rotateY(0deg)';
+                
+                // Disable button during animation
+                flipBtn.disabled = true;
+                
+                // Generate a random number of rotations (between 5 and 8 full rotations)
+                const rotations = 5 + Math.floor(Math.random() * 4);
+                const degrees = rotations * 360;
+                
+                // Randomly decide the result (0 for choice1, 1 for choice2)
+                const result = Math.floor(Math.random() * 2);
+                
+                // Add a little extra rotation to land on the correct side
+                const finalRotation = degrees + (result === 0 ? 0 : 180);
+                
+                // Animate the coin flip
+                coin.style.transform = `rotateY(${finalRotation}deg)`;
+                
+                // Wait for animation to complete
+                setTimeout(() => {
+                    // Show result
+                    const winningChoice = result === 0 ? choice1 : choice2;
+                    resultChoice.textContent = winningChoice;
+                    
+                    // Determine category for pros/cons
+                    const category = getChoiceCategory(winningChoice);
+                    const data = prosConsData[category];
+                    
+                    // Clear previous lists
+                    prosList.innerHTML = '';
+                    consList.innerHTML = '';
+                    
+                    // Add pros
+                    data.pros.forEach(pro => {
+                        const li = document.createElement('li');
+                        li.textContent = pro;
+                        prosList.appendChild(li);
+                    });
+                    
+                    // Add cons
+                    data.cons.forEach(con => {
+                        const li = document.createElement('li');
+                        li.textContent = con;
+                        consList.appendChild(li);
+                    });
+                    
+                    // Show result section
+                    resultSection.style.display = 'block';
+                    
+                    // Re-enable button
+                    flipBtn.disabled = false;
+                }, 2000);
+            }
+            
+            // Function to reset for another flip
+            function resetFlip() {
+                resultSection.style.display = 'none';
+                coin.style.transform = 'rotateY(0deg)';
+            }
+            
+            // Event listeners
+            flipBtn.addEventListener('click', flipCoin);
+            flipAgainBtn.addEventListener('click', resetFlip);
+            
+            // Allow Enter key to trigger flip
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    flipCoin();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
